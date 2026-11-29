@@ -29,8 +29,8 @@
   src = fetchFromGitHub {
     owner = "bnfy";
     repo = "blanc";
-    rev = "1eea280269ee7eeca271a9f0f11248eb63004553";
-    hash = "sha256-JX2w7muGQDc3rThH+7aevWNKIRmsJoXtELbOikjO7so=";
+    rev = "141b8efee799802430e80c40b1fde2537673a187";
+    hash = "sha256-5ST8VYjrx3+kYCVxcgbITxVyS3ZTbt3fIL0HlCVPKCI=";
   };
 
   packageJson = builtins.fromJSON (builtins.readFile "${src.outPath}/package.json");

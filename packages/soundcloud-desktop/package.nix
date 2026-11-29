@@ -34,8 +34,8 @@
   src = fetchFromGitHub {
     owner = "zxcloli666";
     repo = "SoundCloud-Desktop";
-    rev = "8eaed08b4777c6cae4f151b8900f59376bb10ac2";
-    hash = "sha256-Bl27uzsj4ZLy6ST9TFr/cHJw2vuDNh+JrGls+L/AG3g=";
+    rev = "2c3ed6ba5d7c9bf2c0e10cab80ff1033cb738022";
+    hash = "sha256-fDxOIXZ2TSPuDC8CF5OSLXyMxk95blmJhmL84j9fNlM=";
   };
 
   packageJson = builtins.fromJSON (builtins.readFile "${src.outPath}/desktop/package.json");
