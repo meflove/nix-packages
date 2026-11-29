@@ -15,7 +15,10 @@
   # uvicorn's version is dynamic in pyproject (tool.hatch.version.path)
   initPy = builtins.readFile "${src.outPath}/uvicorn/__init__.py";
   versionMatch = builtins.match ".*__version__[[:space:]]*=[[:space:]]*\"([^\"]+)\".*" initPy;
-  version = "${builtins.elemAt versionMatch 0}-${lib.substring 0 7 src.rev}";
+  version =
+    if versionMatch == null
+    then "0.0.0+unstable.${lib.substring 0 7 src.rev}"
+    else "${builtins.head versionMatch}+${lib.substring 0 7 src.rev}";
 in
   python.buildPythonApplication (_old: {
     pname = "uvicorn";
@@ -25,6 +28,7 @@ in
 
     build-system = with python; [
       hatchling
+      uv-dynamic-versioning
     ];
 
     dependencies = with python; [
