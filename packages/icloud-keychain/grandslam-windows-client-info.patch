@@ -1,8 +1,10 @@
+diff --git a/icp/auth/gsa.py b/icp/auth/gsa.py
+index 3e1ec1f..1f2dd31 100644
 --- a/icp/auth/gsa.py
 +++ b/icp/auth/gsa.py
-@@ -163,12 +163,19 @@
+@@ -163,12 +163,19 @@ class GSAClient:
          _check_code(resp, "trusted-device")
-
+ 
      def trigger_sms_factor(self, dsid: str, idms_token: str, phone_id: int = 1) -> None:
 -        apple_tls.put(
 +        resp = apple_tls.put(
@@ -18,29 +20,31 @@
 +                "allowed when the sign-in uses anisette-server data. Sign this Apple ID in on an "
 +                "iPhone, iPad or Mac first, so the code can be pushed to that device instead."
 +            )
-
+ 
      def submit_sms_factor(self, code: str, dsid: str, idms_token: str, phone_id: int = 1) -> None:
          body = {
+diff --git a/icp/auth/icloud.py b/icp/auth/icloud.py
+index 872c1d1..6dfde8c 100644
 --- a/icp/auth/icloud.py
 +++ b/icp/auth/icloud.py
-@@ -4,6 +4,7 @@
+@@ -4,6 +4,7 @@ mints it from a fresh PET, get_account_settings returns the service-URL map. See
  import base64
  import logging
  import plistlib as plist
 +import time
-
+ 
  import requests
-
-@@ -31,6 +32,25 @@
+ 
+@@ -31,6 +32,25 @@ class ICloudAuthExpired(ICloudError):
      """The mmeAuthToken itself is no longer accepted (HTTP 401) - only a sign-in repairs it."""
-
-
+ 
+ 
 +def _post_retry(url: str, *, attempts: int = 3, **kwargs) -> requests.Response:
 +    """POST to an Apple setup endpoint, retrying transient network failures.
 +
-+    These endpoints intermittently stall the TLS handshake or drop the connection - often on the
-+    first (cold) connection and much more often on a filtered line. Both callers below are safe to
-+    repeat: they only mint or read tokens.
++    These endpoints intermittently stall the TLS handshake or drop the connection, most often on
++    the first (cold) connection. Both callers below are safe to repeat: they only mint or read
++    tokens.
 +    """
 +    last: Exception | None = None
 +    for attempt in range(1, attempts + 1):
@@ -56,35 +60,37 @@
 +
  def _basic(user: str, secret: str) -> str:
      return "Basic " + base64.b64encode(f"{user}:{secret}".encode()).decode()
-
-@@ -56,7 +76,7 @@
+ 
+@@ -56,7 +76,7 @@ def login_mobileme(username: str, pet: str, adsid: str, client_id: str,
      headers.update(identity_headers(device, anisette))
      headers["Authorization"] = _basic(username, pet)  # apple-id:PET (NOT dsid:PET)
-
+ 
 -    resp = requests.post(url, headers=headers, data=body, timeout=20)
 +    resp = _post_retry(url, headers=headers, data=body, timeout=20)
      logger.debug("loginDelegates -> HTTP %s (%d bytes)", resp.status_code, len(resp.content))
      data = plist.loads(resp.content)
-
-@@ -91,7 +111,7 @@
+ 
+@@ -91,7 +111,7 @@ def fetch_account_settings(record: dict, device: Device, anisette: Anisette,
      headers.update(identity_headers(device, anisette))
-
+ 
      try:
 -        resp = requests.post(url, headers=headers, data="", timeout=20)
 +        resp = _post_retry(url, headers=headers, data="", timeout=30)
      except requests.RequestException as e:
          raise ICloudError(f"network error talking to account settings: {e}") from e
      logger.debug("get_account_settings -> HTTP %s (%d bytes)",
+diff --git a/icp/cli/app.py b/icp/cli/app.py
+index de4b0c7..be36292 100644
 --- a/icp/cli/app.py
 +++ b/icp/cli/app.py
-@@ -15,12 +15,14 @@
+@@ -15,20 +15,28 @@ from datetime import datetime, timezone
  import shutil
  import subprocess
-
+ 
 +import requests
 +
  from . import ui
- from .. import diag
+ from .. import diag, paths
  from ..auth import grandslam as auth, icloud, session
  from ..auth.anisette import Anisette, AnisetteError
  from ..auth.device import Device
@@ -93,23 +99,24 @@
  from ..auth.session import SessionError
  from ..octagon import client as octagon
  from ..octagon.client import OctagonError
-@@ -29,6 +31,12 @@
-
+ from ..totp import generate as totp_generate
+ from ..transport.cloudkit import CloudKitError
+ 
  ICLOUD_AUTH_TOKEN = "com.apple.gs.icloud.auth"
-
+ 
 +logger = logging.getLogger(__name__)
 +
 +# Apple's GrandSlam edge intermittently answers an HTML 503 to a second SRP login a few seconds
 +# after the first - exactly what the join path does after the login one. One retry clears it.
 +_GSA_EDGE_RETRY_DELAY = 5
 +
-
+ 
  def _utc(ms: int) -> datetime:
      return datetime.fromtimestamp(ms / 1000, timezone.utc)
-@@ -46,11 +54,24 @@
+@@ -46,11 +54,24 @@ def _hme_twofa_prompt() -> str:
      return ui.ask("6-digit Hide My Email code: ")
-
-
+ 
+ 
 +def _gsa_login(device, anisette, username: str, password: str, twofa, *,
 +               interactive: bool = True) -> tuple[GSAClient, dict]:
 +    """SRP login against GrandSlam, retried once if the edge answered a non-plist/5xx response."""
@@ -132,8 +139,8 @@
 +    _, spd = _gsa_login(device, anisette, username, password, _twofa_prompt)
      _, pet, _ = auth.extract_pet(spd)
      return pet
-
-@@ -122,8 +143,8 @@
+ 
+@@ -122,8 +143,8 @@ def _mint_tokens(record: dict, username: str, password: str, device, anisette,
      """SRP login with the password, then exchange the fresh 5-min PET for a new ~7-day
      mmeAuthToken; update `record`'s token fields in place. Preserves any already-cached
      cloudKitUserId (so a re-auth need not re-run ckAppInit). Raises on failure."""
@@ -144,7 +151,7 @@
      dsid, pet, pet_expiry = auth.extract_pet(spd)
      if debug and log is not None:
          diag.dump(log, "GSA init response", gsa.last_init_response)
-@@ -238,7 +259,7 @@
+@@ -238,7 +259,7 @@ def cmd_login(args) -> int:
      try:
          _mint_tokens(record, username, password, device, anisette, log=log, debug=args.debug)
          mme_ok = True
@@ -153,7 +160,7 @@
          ui.err(f"sign-in failed: {e}")
          return 1
      except icloud.ICloudError as e:
-@@ -352,7 +373,7 @@
+@@ -352,7 +373,7 @@ def _fetch_aliases_best_effort(interactive: bool) -> list:
          aliases = HmeClient(base, sess.http).list()
          save_aliases(aliases)
          return aliases
@@ -161,3 +168,4 @@
 +    except (webauth.WebAuthError, HmeError, requests.RequestException) as e:
          ui.warn(f"Hide My Email unavailable: {e}")
          return load_aliases()
+ 

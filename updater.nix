@@ -190,7 +190,15 @@
     );
 
   packageTimeoutSeconds = 900;
-  nix-update = inputs.nix-update.packages.${pkgs.stdenv.hostPlatform.system}.default;
+  nix-update = inputs.nix-update.packages.${pkgs.stdenv.hostPlatform.system}.default.overrideAttrs (old: {
+    postPatch =
+      (old.postPatch or "")
+      + ''
+        substituteInPlace nix_update/eval.py \
+          --replace-fail '"--eval",' '"--eval",
+            "--read-write-mode",'
+      '';
+  });
 
   # Successful runs stay quiet; stderr is forwarded so callers can show it on failure.
   quietNixUpdate = pkgs.writeShellScriptBin "quiet-nix-update" ''

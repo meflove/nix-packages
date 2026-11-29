@@ -10,12 +10,12 @@
 
     anisetteVolume =
       if cfg.anisette.dataDir != null
-      then "${cfg.anisette.dataDir}:/home/Alcoholic/.config/anisette-v3/lib/"
-      else "anisette-v3_data:/home/Alcoholic/.config/anisette-v3/lib/";
+      then "${cfg.anisette.dataDir}:/data"
+      else "anisette-data:/data";
   in {
     options.services.icloud-keychain = {
       enable = lib.mkEnableOption ''
-        iCloud Keychain for Linux: the `icp` CLI, the anisette-v3-server
+        iCloud Keychain for Linux: the `icp` CLI, the anisette server
         container Apple sign-in needs, and native-messaging wiring for
         enabled Firefox-family browsers
       '';
@@ -36,7 +36,7 @@
           type = lib.types.bool;
           default = true;
           description = ''
-            Run the anisette-v3-server container locally. Disable when you
+            Run the anisette server container locally. Disable when you
             already run an anisette server elsewhere and point `icp` at it via
             `ICP_ANISETTE_URL`.
           '';
@@ -44,8 +44,14 @@
 
         image = lib.mkOption {
           type = lib.types.str;
-          default = "docker.io/dadoum/anisette-v3-server:latest";
-          description = "OCI image for the anisette server.";
+          default = "ghcr.io/fdkevin0/anisette-server-rs:latest";
+          description = ''
+            OCI image for the anisette server. The default runs
+            `anisette-server-rs` with the Windows ADI backend, which Apple still
+            accepts for provisioning and which matches `icp`'s Windows client
+            identity. An override must accept `--backend windows` and keep its
+            state under `/data`.
+          '';
         };
 
         listenAddress = lib.mkOption {
@@ -64,19 +70,20 @@
           type = lib.types.nullOr lib.types.path;
           default = null;
           description = ''
-            Host directory to persist the anisette device data. `null` (the
-            default) uses the named docker volume `anisette-v3_data`, as
-            recommended upstream.
+            Host directory to persist the provisioned device identity mounted
+            at `/data`. `null` (the default) uses the named volume
+            `anisette-data`. A host path must be writable by uid/gid 10001,
+            the image's user.
           '';
         };
 
         pull = lib.mkOption {
           type = lib.types.enum ["always" "missing" "never" "newer"];
-          default = "missing";
+          default = "always";
           description = ''
-            Image pull policy. With a moving tag such as `:latest` and the
-            default `missing`, the image stays as first pulled — use `newer` or
-            `always` to refresh it, or pull manually.
+            Image pull policy. The default `always` refreshes the moving
+            `:latest` tag on every service start, so a reboot or
+            `systemctl restart podman-anisette-v3` picks up new builds.
           '';
         };
 
@@ -140,6 +147,7 @@
         virtualisation.oci-containers.containers.anisette-v3 = {
           autoStart = true;
           image = cfg.anisette.image;
+          cmd = ["--backend" "windows"];
           ports = ["${cfg.anisette.listenAddress}:${toString cfg.anisette.port}:6969"];
           volumes = [anisetteVolume];
           pull = cfg.anisette.pull;
