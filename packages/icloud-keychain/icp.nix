@@ -9,8 +9,8 @@
   src = fetchFromGitHub {
     owner = "Sank6";
     repo = "iCloud-Keychain-for-Linux";
-    rev = "1235cc1f4257acefdd53e91846bec67995c9cce4";
-    hash = "sha256-VzkbaOToarcYqmwCNfdEOKICBbsI2aw1kq700asMzkI=";
+    rev = "a33be795ae9badb32ba5199c9d7c079a86c85b54";
+    hash = "sha256-rJVxxk/Lao3nNyqY0sfxVlefjRRQjTWtXxhfjQYciCA=";
   };
 
   pyproject = lib.importTOML "${src.outPath}/pyproject.toml";

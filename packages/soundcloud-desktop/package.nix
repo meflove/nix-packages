@@ -45,7 +45,7 @@ in
     inherit pname version src;
 
     cargoRoot = "desktop/src-tauri";
-    cargoHash = "sha256-KLko42Gl5YeClsipO92ZqmxsdFPcayNaMLzxzaDv+HY=";
+    cargoHash = "sha256-VbwKbBd5FuElYSrvgtH42f+3kl8MKJJ0EjgPlGrZnK0=";
 
     buildAndTestSubdir = finalAttrs.cargoRoot;
 
