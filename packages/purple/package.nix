@@ -10,8 +10,8 @@
   src = fetchFromGitHub {
     owner = "erickochen";
     repo = "purple";
-    rev = "c7ad6c95bdd5e53915340bea90f314cab7d910fb";
-    hash = "sha256-NNY9acqggOjwb5VeXBi9fVmR/C7J49RYRIM6QVpszCU=";
+    rev = "5aba98dc1a0f4dc41bc30f83f299b3c55810f729";
+    hash = "sha256-k4tfWE6TXfiOQUM/VbPqF+ncW06jmCNkNwaFUrA7kPE=";
   };
 
   cargoToml = lib.importTOML "${src.outPath}/Cargo.toml";

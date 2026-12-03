@@ -29,8 +29,8 @@
   src = fetchFromGitHub {
     owner = "bnfy";
     repo = "blanc";
-    rev = "4c50677e4cac217f9c57ec5e6f3d583e4e04db40";
-    hash = "sha256-ddTnqsZ+Ngrxycy+3kbTxFWjvTYeeAsx4U7qDYT8mdA=";
+    rev = "50f140c29f008dd374a530f74306eb23ccb48903";
+    hash = "sha256-MygPjFJZHEdzEGXXxJrDbMYmtIok/c/5LGA63Tu/iFs=";
   };
 
   packageJson = builtins.fromJSON (builtins.readFile "${src.outPath}/package.json");
@@ -47,7 +47,7 @@ in
     # Upstream builds with Node 22 (.github/workflows/release-windows-linux.yml).
     nodejs = nodejs_22;
 
-    npmDepsHash = "sha256-SRg/rtbspkejfpWAPRl0cBILG9Z7kMA7SkYZKniUVWU=";
+    npmDepsHash = "sha256-uAXDa4c8lvWH7yJ2xhjsltRZjFHUkPr6M3r1kztLYoI=";
 
     # `npm rebuild` would otherwise run the install scripts of dependencies; the
     # only ones in the lock file are the root `postinstall` (reproduced below from
