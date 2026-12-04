@@ -11,7 +11,7 @@ in
 
     inherit src;
 
-    npmDepsHash = "sha256-fI4ZYVUkQSVjQf0B9figifiL2pJLwS4T3lcbVCaaMLU=";
+    npmDepsHash = "sha256-3gpWC9RieiimAGCV1bZQ5BpVSA/RQUP7qsS4wTDAWQo=";
 
     # @effect/platform-node declares `redis` as a peer without pinning it in the
     # lockfile, so npm tries to resolve it from the registry even offline and

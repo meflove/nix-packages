@@ -549,29 +549,29 @@
     url = "https://registry.npmjs.org/@opencode-ai/sdk/-/sdk-1.18.32.tgz";
     hash = "sha512-Wi3WtH/cLA3C0ga05lyDb7zac+SzbST9MPwCve1Ffod0xwzHdy9G2gnxvMAR4RBRhKJS32Rgk2cR+fxBhAVSQw==";
   };
-  "@opencode/ai@2.3.2" = fetchurl {
-    url = "https://registry.npmjs.org/@opencode/ai/-/ai-2.3.2.tgz";
-    hash = "sha512-OpVFIB8AUY/Ax/OEhBWjgYjyBrSxWXZR79d0v3f6BXIeKwJVZ2Gk4n7U9u3srcwBF6SjII3/PhRWn0ByaHDqEg==";
+  "@opencode/ai@2.4.3" = fetchurl {
+    url = "https://registry.npmjs.org/@opencode/ai/-/ai-2.4.3.tgz";
+    hash = "sha512-HFN2RzEK/fmTVLEkqMdBMgjeqKE8V1CdBdPciqFtQSS+x0TA/Z608NpYq3UEGEiTxyzkEmp2Ts77XuUWzCmYdA==";
   };
-  "@opencode/client@2.3.2" = fetchurl {
-    url = "https://registry.npmjs.org/@opencode/client/-/client-2.3.2.tgz";
-    hash = "sha512-zwlR1Q0MQxpLJU4tILaaNyHrexNQpTbquy4Lv4i5lwkSba5MMuhK0tsPmGhyLIrqAyY+sY1qI75dOzOpsCJK7Q==";
+  "@opencode/client@2.4.3" = fetchurl {
+    url = "https://registry.npmjs.org/@opencode/client/-/client-2.4.3.tgz";
+    hash = "sha512-R3hec2CO9EyRbOZM4xvbCetp2lmbCb7+I3AgmjSqOeKBF7xj7pRL3lTamEHwiyMGdk2vFzzily3SgsOVk8sghg==";
   };
-  "@opencode/plugin@2.3.2" = fetchurl {
-    url = "https://registry.npmjs.org/@opencode/plugin/-/plugin-2.3.2.tgz";
-    hash = "sha512-1fAIk7Vb1mnDenWUo3WrNW1QvkVMinRRFVgA+b8MnOHSiR0RLKzZ/yotYf4AoMi8cTaJHytqQMYZgngRHAqTkA==";
+  "@opencode/plugin@2.4.3" = fetchurl {
+    url = "https://registry.npmjs.org/@opencode/plugin/-/plugin-2.4.3.tgz";
+    hash = "sha512-d8NrtkvIb1HYB+UyM5D9KjKxfD8DivkquCCx5e/wVsihDl1FefGiI6N9xvwQdJiqza5l8W59iCSq0k4Aq3bPzQ==";
   };
-  "@opencode/protocol@2.3.2" = fetchurl {
-    url = "https://registry.npmjs.org/@opencode/protocol/-/protocol-2.3.2.tgz";
-    hash = "sha512-AEb1DZeWYrCVm+g2OUPWBLskCzGr4sXYj59Do8PzTHFb4a6jrDL0wN7kqYq65NrXGOW32alwxlnMHxJSjAfJ+w==";
+  "@opencode/protocol@2.4.3" = fetchurl {
+    url = "https://registry.npmjs.org/@opencode/protocol/-/protocol-2.4.3.tgz";
+    hash = "sha512-SBWqrDzC2su/ZdkpbAMokME9vy58RcEVqe98bra0F8q+OaGGmzBGpFMvldFmW+76fiV2n7vsRYQA4gqlb+JeQg==";
   };
-  "@opencode/schema@2.3.2" = fetchurl {
-    url = "https://registry.npmjs.org/@opencode/schema/-/schema-2.3.2.tgz";
-    hash = "sha512-9PqnLzPNV0QTG3HrRHTVjVEQ2Hv+zcprM6QvwxNVdQ3RUTmtdpmUD6/0y0NQnHFzHwI3hpnkNCIstjw9TVsJcg==";
+  "@opencode/schema@2.4.3" = fetchurl {
+    url = "https://registry.npmjs.org/@opencode/schema/-/schema-2.4.3.tgz";
+    hash = "sha512-+LJ+ARX5cmbqNfATqtyj14Bzhh/+o7qfwv/t0/23QBj8L3mj4Mg3HPq/JFUdWfzMkBZdH7nRepl8BbXUtYtUlg==";
   };
-  "@opencode/util@2.3.2" = fetchurl {
-    url = "https://registry.npmjs.org/@opencode/util/-/util-2.3.2.tgz";
-    hash = "sha512-ntNbSHLWwY5uHEj+u0U6fRdUldTX9+THklfnMsybQ6SHOyv7H5eppX/Se59daJlfcxq5AfkIKnp3Cide6OR8kw==";
+  "@opencode/util@2.4.3" = fetchurl {
+    url = "https://registry.npmjs.org/@opencode/util/-/util-2.4.3.tgz";
+    hash = "sha512-8RvfsaEuK9fN8960CF3keENgnLB9mK4OrZYpUmL8KpLPBOuX8c7CetKZQNZf16Ubw6JVef6U4b0ANW6z0kj48w==";
   };
   "@opentelemetry/api-logs@0.219.0" = fetchurl {
     url = "https://registry.npmjs.org/@opentelemetry/api-logs/-/api-logs-0.219.0.tgz";

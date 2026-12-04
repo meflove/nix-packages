@@ -6,8 +6,8 @@
   src = fetchFromGitHub {
     owner = "alberti42";
     repo = "faster-piper.yazi";
-    rev = "bb90261ce3952762b0de2d5720ea176615c1bbd9";
-    hash = "sha256-a7/KTIoIU9idxhYmYFsp6/ezmiBK/mEYfEz9zqZZiEU=";
+    rev = "64adcc28fb17643f9c6ad36c366780a11da43105";
+    hash = "sha256-oTISgTkX2RjAN5CYiK/YRaXKd5+/9fGobxtMsOR1Vqg=";
   };
 
   version = "unstable-${lib.substring 0 7 src.rev}";
