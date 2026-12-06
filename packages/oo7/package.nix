@@ -10,8 +10,8 @@
   src = fetchFromGitHub {
     owner = "linux-credentials";
     repo = "oo7";
-    rev = "639cfb08537d2017ad2dcd20e8d6e8743a0cb5c6";
-    hash = "sha256-K/MUXTfNgdEvgDtCNz1HHHaQRjFA924H3bgrTDf/rBs=";
+    rev = "2e197679649a5fac1029f4e55f00627cf68c8488";
+    hash = "sha256-0i8anMOu1wc5g2liH6tr/lzeaOoJ67ITpD0f3HrYWmI=";
   };
 in
   rustPlatform.buildRustPackage {
