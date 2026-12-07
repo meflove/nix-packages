@@ -140,11 +140,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796512836,
-        "narHash": "sha256-DyOyozPesHrC5dlpXdWfSC8HXbs40rSp9csV+3etpJg=",
+        "lastModified": 1796600176,
+        "narHash": "sha256-RiwCJnBFHZE3CyRb49qy2nreTOS4O/P5bAW1LLHvs44=",
         "owner": "nix-community",
         "repo": "NUR",
-        "rev": "91f6d916174e30757f1f2fe736cde9a5ef14301a",
+        "rev": "0bbdf905f16a503baea07100e29be48170d85858",
         "type": "github"
       },
       "original": {
@@ -156,11 +156,11 @@
     "oh-my-opencode-slim": {
       "flake": false,
       "locked": {
-        "lastModified": 1796476730,
-        "narHash": "sha256-pTLjrn170w5c4n906dWIEOoqYrtOURsEhGDRUSP0iYQ=",
+        "lastModified": 1796544787,
+        "narHash": "sha256-XNW7YRJeKPfmlxwhGrgaxwCfwNVPVNIbRPHVJR5eGFM=",
         "owner": "alvinunreal",
         "repo": "oh-my-opencode-slim",
-        "rev": "7d506b57c7bd9e39c7f643fbd3818d0b73998f6d",
+        "rev": "3da220d1e168977e1c5f1fd8ac675d4d008215d6",
         "type": "github"
       },
       "original": {
