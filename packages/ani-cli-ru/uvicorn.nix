@@ -8,8 +8,8 @@
   src = fetchFromGitHub {
     owner = "Kludex";
     repo = "uvicorn";
-    rev = "5ee2ea612b424e7cf9867807ff1b8b8144612c0d";
-    hash = "sha256-v7bnpieXqko+ijP5bQNz6mOdtYb0o9vgrsaysIjMry0=";
+    rev = "f2f65902f0b8780bb9e404fb1998a47bc47c64c8";
+    hash = "sha256-8HjyFugs174SbvABFQ8veKNBAKGjGPiPFPGPe2WCUrk=";
   };
 
   # uvicorn's version is dynamic in pyproject (tool.hatch.version.path)
