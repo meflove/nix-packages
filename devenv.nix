@@ -20,7 +20,6 @@
     hooks = {
       # Basic hooks
       shellcheck.enable = true;
-      trim-trailing-whitespace.enable = true;
       detect-private-keys.enable = true;
 
       # Nix specific hooks

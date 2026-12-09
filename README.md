@@ -31,16 +31,13 @@ $ nix eval git+https://tangled.org/did:plc:jv6arfakxixeyppnbxhf6blz#packages.x86
 | `ani-cli-ru.uvicorn`                               | Pinned `uvicorn` ASGI server for the above                                                                        |
 | `aw-notify-rs`                                     | `aw-notify` — desktop notifications for ActivityWatch: check-ins, category thresholds, productivity scores        |
 | `blanc`                                            | Minimal Chromium-based (Electron) browser with built-in ad/tracker blocking                                       |
-| `blueferry`                                        | iPhone messages, notifications and contacts on Linux over Bluetooth (backend: CLI, TUI and D-Bus daemon)          |
-| `blueferry-gtk`                                    | BlueFerry GTK client (bundles the backend)                                                                        |
-| `blueferry-qt`                                     | BlueFerry Qt client (bundles the backend)                                                                         |
-| `blueferry-quickshell`                             | BlueFerry Quickshell (Wayland shell) client                                                                       |
 | `clipse`                                           | Clipboard manager TUI for Unix                                                                                    |
 | `icloud-keychain.icp`                              | `icp` — unofficial iCloud Keychain client: CLI, `icp-host` native-messaging launcher and the browser extension    |
 | `icloud-keychain.extension`                        | The Apple Passwords browser extension as an unsigned `.xpi` for Firefox-family profiles                           |
 | `opencodePlugins.oh-my-opencode-slim`              | Multi-agent orchestration plugin for OpenCode                                                                     |
 | `opencodePlugins.opencode-mem`                     | Persistent memory for coding agents via local Turso/libSQL vector search                                          |
 | `opencodePlugins.opencode-dynamic-context-pruning` | Prunes obsolete tool outputs from conversation context                                                            |
+| `openmouse-bridge`                                 | OpenMouse Bridge — tray companion bridging the OpenMouse web panel to mice over native HID                        |
 | `oo7`                                              | `oo7-cli` — Secret Service client (upstream `0.7.0.beta`)                                                         |
 | `oo7-pam`                                          | PAM module for the oo7 Secret Service (`0.7.0.beta`)                                                              |
 | `oo7-portal`                                       | XDG Desktop Portal for the oo7 Secret Service (`0.7.0.beta`)                                                      |
@@ -67,7 +64,6 @@ All three are packaged for the OpenCode **V2** plugin API. `oh-my-opencode-slim`
 | Module                          | What it gives you                                                                                                                                      |
 | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `homeModules.blanc`             | `programs.blanc` — installs the browser, applies `commandLineArgs` and can register it as the default browser                                          |
-| `homeModules.blueferry`         | `programs.blueferry` — installs the package and a hardened, D-Bus-activated `blueferry` systemd user service                                           |
 | `homeModules.pipewire-soundpad` | `programs.pipewire-soundpad` — installs the package and a `pwsp-daemon` systemd user service                                                           |
 | `homeModules.opencode-plugins`  | `programs.opencode.nixPlugins.*` — links OpenCode V2 plugins into `~/.config/opencode/plugins` (V2 auto-discovers them) and writes their JSON settings |
 | `homeModules.default`           | All of the above in one import                                                                                                                         |
@@ -84,11 +80,6 @@ Example:
   #
   #   programs.blanc.enable = true;
   #
-  #   programs.blueferry = {
-  #     enable = true;
-  #     package = pkgs.angeldust-pkgs.blueferry-gtk; # or .blueferry / .blueferry-qt / .blueferry-quickshell
-  #   };
-  #
   #   programs.pipewire-soundpad.enable = true;
   #
   #   programs.opencode.nixPlugins.opencode-mem = {
@@ -100,11 +91,12 @@ Example:
 
 ## NixOS modules
 
-| Module                         | What it gives you                                                                                                                                                                              |
-| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `nixosModules.airpods-helper`  | `services.airpods-helper` — `airpods-daemon` user service behind the L2CAP capability wrapper, `airpods-cli`, and an optional initial `config.toml`                                            |
-| `nixosModules.icloud-keychain` | `services.icloud-keychain` — the `icp` CLI, the anisette-v3-server container (oci-containers/docker) that Apple sign-in needs, and native-messaging wiring for enabled Firefox-family browsers |
-| `nixosModules.default`         | All of the above in one import                                                                                                                                                                 |
+| Module                          | What it gives you                                                                                                                                                                              |
+| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `nixosModules.airpods-helper`   | `services.airpods-helper` — `airpods-daemon` user service behind the L2CAP capability wrapper, `airpods-cli`, and an optional initial `config.toml`                                            |
+| `nixosModules.icloud-keychain`  | `services.icloud-keychain` — the `icp` CLI, the anisette-v3-server container (oci-containers/docker) that Apple sign-in needs, and native-messaging wiring for enabled Firefox-family browsers |
+| `nixosModules.openmouse-bridge` | `services.openmouse-bridge` — systemd user service on `graphical-session.target`, the hidraw `udev` rule and `uinput` needed to reach mice without root                                        |
+| `nixosModules.default`          | All of the above in one import                                                                                                                                                                 |
 
 Example:
 
@@ -114,11 +106,18 @@ Example:
 
   # in your NixOS config:
   #
-  #   imports = [ angeldust-pkgs.nixosModules.icloud-keychain ];
+  #   imports = [
+  #     angeldust-pkgs.nixosModules.icloud-keychain
+  #     angeldust-pkgs.nixosModules.openmouse-bridge
+  #   ];
   #
   #   services.icloud-keychain.enable = true;
+  #
+  #   services.openmouse-bridge.enable = true;
 }
 ```
+
+`services.openmouse-bridge` starts the tray companion as a systemd user service on `graphical-session.target`. The unit owns launch-at-login: on every start it removes Bridge's own XDG autostart entry (including one left by an earlier run) and seeds the app's config on first start, so the app does not register another one. Set `services.openmouse-bridge.user` on a multi-user machine: every user would otherwise start a copy, and the fixed loopback port admits only one.
 
 What `enable = true` does:
 

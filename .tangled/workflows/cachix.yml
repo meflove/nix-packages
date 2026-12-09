@@ -27,15 +27,12 @@ steps:
         ani-cli-ru.uvicorn \
         aw-notify-rs \
         blanc \
-        blueferry \
-        blueferry-gtk \
-        blueferry-qt \
-        blueferry-quickshell \
         clipse \
         icloud-keychain.extension \
         icloud-keychain.icp \
         jj-hooks \
         librepods-noctalia \
+        openmouse-bridge \
         proton-linuwux \
         purple \
         tg-mtproto-cli \
