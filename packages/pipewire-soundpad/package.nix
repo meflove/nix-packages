@@ -20,8 +20,8 @@
   src = fetchFromGitHub {
     owner = "arabianq";
     repo = "pipewire-soundpad";
-    rev = "d6d0e774206d018d5a115e2c8de3a24230b2f15e";
-    hash = "sha256-ko24r3WDyE4skhzZQEWAkFpKtzpBJvHUADIhzOipRmA=";
+    rev = "66f169473de038b5ee21c89ae3dbc7906192c749";
+    hash = "sha256-Z93R4Owa3dmTbsxVP62GJL1wMKFCuKBL6H1nUyXyi58=";
   };
 
   cargoToml = lib.importTOML "${src.outPath}/Cargo.toml";
@@ -62,7 +62,7 @@ in
       }"
     '';
 
-    cargoHash = "sha256-xIxcsg6HWGs8XL/MpeGMl8UCOU7q/lFIuZfb7ure8L0=";
+    cargoHash = "sha256-DuGR7eRECo8BEdXzmz/NehlTloBvWE7NqueGlX0r4MY=";
 
     doCheck = false;
 
