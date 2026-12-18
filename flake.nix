@@ -73,6 +73,15 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    tg_owt = {
+      type = "github";
+      owner = "ndfined-crp";
+      repo = "tg_owt";
+      # 0-unstable-2026-10-30 — rev pinned by SleepyGram v7.5.2 (Telegram/build/prepare/prepare.py)
+      rev = "a4e731f9ca028d20ca8b109bd6b0d168650ba831";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     ## opencode plugins
     oh-my-opencode-slim = {
       type = "github";
@@ -148,6 +157,9 @@
           config.allowUnfree = true;
           overlays = with inputs; [
             bun2nix.overlays.default
+            (_f: _p: {
+              tg_owt = inputs.tg_owt.packages.${system}.default;
+            })
           ];
         };
       in {

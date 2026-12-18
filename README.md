@@ -14,7 +14,7 @@ A personal [Nix flake](https://nix.dev/manual/nix/stable/command-ref/new-cli/nix
 Run anything directly, e.g.
 
 ```bash
-nix run git+https://tangled.org/did:plc:jv6arfakxixeyppnbxhf6blz#purple
+nix run git+https://tangled.org/did:plc:jv6arfakxixeyppnbxhf6blz#sleepygram
 ```
 
 or list them all:
@@ -29,9 +29,8 @@ $ nix eval git+https://tangled.org/did:plc:jv6arfakxixeyppnbxhf6blz#packages.x86
 | `ani-cli-ru.api`                                   | `anicli_api` — parse anime from RU websites                                                                       |
 | `ani-cli-ru.client`                                | `anicli_ru` — watch anime from RU sources via mpv                                                                 |
 | `ani-cli-ru.uvicorn`                               | Pinned `uvicorn` ASGI server for the above                                                                        |
-| `aw-notify-rs`                                     | `aw-notify` — desktop notifications for ActivityWatch: check-ins, category thresholds, productivity scores        |
-| `blanc`                                            | Minimal Chromium-based (Electron) browser with built-in ad/tracker blocking                                       |
 | `clipse`                                           | Clipboard manager TUI for Unix                                                                                    |
+| `epic-games-launcher`                              | Desktop client for the Epic Games Store                                                                           |
 | `icloud-keychain.icp`                              | `icp` — unofficial iCloud Keychain client: CLI, `icp-host` native-messaging launcher and the browser extension    |
 | `icloud-keychain.extension`                        | The Apple Passwords browser extension as an unsigned `.xpi` for Firefox-family profiles                           |
 | `opencodePlugins.oh-my-opencode-slim`              | Multi-agent orchestration plugin for OpenCode                                                                     |
@@ -44,7 +43,7 @@ $ nix eval git+https://tangled.org/did:plc:jv6arfakxixeyppnbxhf6blz#packages.x86
 | `oo7-server`                                       | `oo7-daemon` — Secret Service D-Bus daemon (`0.7.0.beta`)                                                         |
 | `pipewire-soundpad`                                | Soundpad for Linux working via PipeWire                                                                           |
 | `proton-linuwux`                                   | [Proton-GE "LinUwUx" rework](https://codeberg.org/xshaduwulfx/proton-linuwux) build for Steam                     |
-| `purple`                                           | Open-source terminal SSH manager and SSH config editor                                                            |
+| `sleepygram`                                       | SleepyGram — Telegram Desktop fork with privacy controls, anti-recall and a local archive                         |
 | `soundcloud-desktop`                               | SoundCloud desktop app                                                                                            |
 | `tg-mtproto-cli`                                   | Read-only Telegram CLI over MTProto, used with [nix-openclaw](https://github.com/openclaw/nix-openclaw)           |
 | `yazi-plugins.cba-preview`                         | Yazi plugin to preview Comic Book Archive                                                                         |
@@ -63,7 +62,6 @@ All three are packaged for the OpenCode **V2** plugin API. `oh-my-opencode-slim`
 
 | Module                          | What it gives you                                                                                                                                      |
 | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `homeModules.blanc`             | `programs.blanc` — installs the browser, applies `commandLineArgs` and can register it as the default browser                                          |
 | `homeModules.pipewire-soundpad` | `programs.pipewire-soundpad` — installs the package and a `pwsp-daemon` systemd user service                                                           |
 | `homeModules.opencode-plugins`  | `programs.opencode.nixPlugins.*` — links OpenCode V2 plugins into `~/.config/opencode/plugins` (V2 auto-discovers them) and writes their JSON settings |
 | `homeModules.default`           | All of the above in one import                                                                                                                         |
@@ -77,8 +75,6 @@ Example:
   # in your Home Manager / NixOS config:
   #
   #   imports = [ angeldust-pkgs.homeModules.default ];
-  #
-  #   programs.blanc.enable = true;
   #
   #   programs.pipewire-soundpad.enable = true;
   #

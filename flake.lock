@@ -231,6 +231,7 @@
         "opencode-dynamic-context-pruning": "opencode-dynamic-context-pruning",
         "opencode-mem": "opencode-mem",
         "pkgs-by-name": "pkgs-by-name",
+        "tg_owt": "tg_owt",
         "treefmt-nix": "treefmt-nix_2"
       }
     },
@@ -246,6 +247,27 @@
       "original": {
         "owner": "nix-systems",
         "repo": "triplet",
+        "type": "github"
+      }
+    },
+    "tg_owt": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1793399017,
+        "narHash": "sha256-7mpn5QVFkHmkfmDTjLL7vJ0/vsd440unv90yWCD4rbg=",
+        "owner": "ndfined-crp",
+        "repo": "tg_owt",
+        "rev": "a4e731f9ca028d20ca8b109bd6b0d168650ba831",
+        "type": "github"
+      },
+      "original": {
+        "owner": "ndfined-crp",
+        "repo": "tg_owt",
+        "rev": "a4e731f9ca028d20ca8b109bd6b0d168650ba831",
         "type": "github"
       }
     },

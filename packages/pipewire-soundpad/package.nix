@@ -1,21 +1,21 @@
 {
   lib,
-  fetchFromGitHub,
-  rustPlatform,
-  makeDesktopItem,
-  # buildDeps
-  pkg-config,
+  alsa-lib,
   cmake,
+  dbus,
+  fetchFromGitHub,
+  libGL,
+  libclang,
+  libxkbcommon,
+  makeDesktopItem,
   makeWrapper,
+  openssl,
   # deps
   pipewire,
-  dbus,
-  libclang,
-  alsa-lib,
+  # buildDeps
+  pkg-config,
+  rustPlatform,
   wayland,
-  libGL,
-  libxkbcommon,
-  openssl,
 }: let
   src = fetchFromGitHub {
     owner = "arabianq";
@@ -82,6 +82,6 @@ in
       description = "Soundpad for linux that works via pipewire ";
       homepage = "https://github.com/erickochen/pipewire-soundpad";
       license = lib.licenses.mit;
-      mainProgram = "pipewire-soundpad";
+      mainProgram = "pwsp-gui";
     };
   })
