@@ -31,8 +31,8 @@
   src = fetchFromGitHub {
     owner = "OpenMouse-Project";
     repo = "OpenMouse-Bridge";
-    rev = "6813a3262d1419976af071ff1ea18d674be34f64";
-    hash = "sha256-gGyFCHUMZyQy/XwCEoN0/urVsG6Norv0MCmUzMlpE1E=";
+    rev = "9e6476d156b51306ab625a04da95be455f780ca9";
+    hash = "sha256-gwqckRJpSP9dDLN75IctyzA6jgQ5v7pal1DWz/4lwlo=";
   };
 
   cargoToml = lib.importTOML "${src.outPath}/Cargo.toml";
