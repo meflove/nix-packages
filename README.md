@@ -44,7 +44,6 @@ $ nix eval git+https://tangled.org/did:plc:jv6arfakxixeyppnbxhf6blz#packages.x86
 | `pipewire-soundpad`                                | Soundpad for Linux working via PipeWire                                                                           |
 | `proton-linuwux`                                   | [Proton-GE "LinUwUx" rework](https://codeberg.org/xshaduwulfx/proton-linuwux) build for Steam                     |
 | `sleepygram`                                       | SleepyGram — Telegram Desktop fork with privacy controls, anti-recall and a local archive                         |
-| `soundcloud-desktop`                               | SoundCloud desktop app                                                                                            |
 | `tg-mtproto-cli`                                   | Read-only Telegram CLI over MTProto, used with [nix-openclaw](https://github.com/openclaw/nix-openclaw)           |
 | `yazi-plugins.cba-preview`                         | Yazi plugin to preview Comic Book Archive                                                                         |
 | `yazi-plugins.convert`                             | Yazi plugin to convert images                                                                                     |
@@ -158,7 +157,7 @@ All packages are built and pushed daily to [meflove.cachix.org](https://meflove.
 
 `nix run .#updater` (the flake's default package) is a bulk updater that:
 
-1. bumps every package version with [nix-update](https://github.com/Mic92/nix-update) (`--version=branch`);
+1. bumps every package version with [nix-update](https://github.com/Mic92/nix-update) (`--version=branch` by default; packages can override via `passthru.updateVersion = "stable"` and `passthru.updateAttr = "unwrapped"` to track tags and target a nested derivation);
 2. regenerates `bun.nix` lockfiles with [bun2nix](https://github.com/nix-community/bun2nix) for Bun-based packages;
 3. refreshes `npmDepsHash` with `prefetch-npm-deps` for npm-based packages.
 

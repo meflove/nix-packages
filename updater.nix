@@ -49,6 +49,22 @@
     (builtins.elem name excludePackages)
     || (builtins.any (ex: lib.hasPrefix (ex + ".") name) excludePackages);
 
+  # Per-package update overrides live in passthru:
+  #   updateVersion = "branch" (default) | "stable" | ...
+  #   updateAttr = nested attribute holding src/version (default: package itself)
+  packageUpdateAttr = name: let
+    pkg = getPackageByPath name ourPackages;
+    attr = pkg.passthru.updateAttr or null;
+  in
+    if attr != null
+    then "${name}.${attr}"
+    else name;
+
+  packageUpdateVersion = name: let
+    pkg = getPackageByPath name ourPackages;
+  in
+    pkg.passthru.updateVersion or "branch";
+
   ourPackages = self'.legacyPackages or {};
   allDerivations = getDerivations ourPackages;
 
@@ -217,14 +233,21 @@ in
 
     package_timeout=${toString packageTimeoutSeconds}
 
+    declare -A UPDATE_ATTRS=(
+    ${lib.concatStringsSep "\n" (
+      map (name: ''["${name}"]="${packageUpdateAttr name}"'') packagesToUpdate
+    )}
+    )
+    declare -A UPDATE_VERSIONS=(
+    ${lib.concatStringsSep "\n" (
+      map (name: ''["${name}"]="${packageUpdateVersion name}"'') packagesToUpdate
+    )}
+    )
+
     for name in ${toString packagesToUpdate}; do
       nix_update_cmd="${lib.getExe quietNixUpdate}"
       update_timeout="${lib.getExe' pkgs.coreutils "timeout"} --kill-after=30s ''${package_timeout}s"
-      if [[ "$name" != "proton-linuwux" ]]; then
-        cmd="cd $PWD && $update_timeout $nix_update_cmd --flake legacyPackages.${pkgs.stdenv.system}.$name --version=branch"
-      else
-        cmd="cd $PWD && $update_timeout $nix_update_cmd --flake legacyPackages.${pkgs.stdenv.system}.$name"
-      fi
+      cmd="cd $PWD && $update_timeout $nix_update_cmd --flake legacyPackages.${pkgs.stdenv.system}.''${UPDATE_ATTRS[$name]} --version=''${UPDATE_VERSIONS[$name]}"
 
       COMMANDS+=("$cmd")
       PACKAGE_NAMES+=("$name")

@@ -15,8 +15,16 @@
 }:
 stdenv.mkDerivation (finalAttrs: {
   inherit pname;
-  inherit (finalAttrs.unwrapped) version meta passthru;
+  inherit (finalAttrs.unwrapped) version meta;
   inherit unwrapped;
+  # src/version live in unwrapped.nix, so point nix-update there and track
+  # GitHub releases (vX.Y.Z tags) instead of every branch commit.
+  passthru =
+    (finalAttrs.unwrapped.passthru or {})
+    // {
+      updateAttr = "unwrapped";
+      updateVersion = "stable";
+    };
 
   nativeBuildInputs =
     [kdePackages.wrapQtAppsHook]

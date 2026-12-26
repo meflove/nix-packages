@@ -21,6 +21,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
   dontUnpack = true;
   dontConfigure = true;
   dontBuild = true;
+  passthru.updateVersion = "stable";
 
   outputs = [
     "out"
