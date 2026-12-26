@@ -1,21 +1,29 @@
 {
   cargo,
+  craneLib,
   meson,
   ninja,
   oo7,
   pam,
   pkg-config,
-  rustPlatform,
+  rsync,
   rustc,
   stdenv,
   systemdLibs,
+  zstd,
 }:
 stdenv.mkDerivation (finalAttrs: {
   pname = "oo7-pam";
-  inherit (oo7) version src cargoDeps;
+  inherit (oo7) version src;
+
+  # Reuse the workspace dependencies compiled once by oo7. The meson rule
+  # passes --target-dir <meson build root>/src, so unpack the artifacts in
+  # that same location before meson invokes cargo.
+  inherit (oo7) cargoArtifacts;
+  inherit (oo7) cargoVendorDir;
+  CARGO_TARGET_DIR = "build/src";
 
   sourceRoot = "${finalAttrs.src.name}/pam";
-  cargoRoot = "../";
 
   strictDeps = true;
   __structuredAttrs = true;
@@ -25,9 +33,15 @@ stdenv.mkDerivation (finalAttrs: {
     pkg-config
     meson
     ninja
-    rustPlatform.cargoSetupHook
     rustc
     cargo
+    zstd
+    rsync
+    craneLib.configureCargoCommonVarsHook
+    craneLib.configureCargoVendoredDepsHook
+    craneLib.inheritCargoArtifactsHook
+    craneLib.removeReferencesToRustToolchainHook
+    craneLib.removeReferencesToVendoredSourcesHook
   ];
 
   buildInputs = [

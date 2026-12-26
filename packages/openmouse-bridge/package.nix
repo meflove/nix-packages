@@ -3,7 +3,7 @@
   fetchFromGitHub,
   fetchzip,
   buildNpmPackage,
-  rustPlatform,
+  craneLib,
   makeWrapper,
   makeDesktopItem,
   copyDesktopItems,
@@ -35,6 +35,7 @@
     hash = "sha256-gwqckRJpSP9dDLN75IctyzA6jgQ5v7pal1DWz/4lwlo=";
   };
 
+  pname = "openmouse-bridge";
   cargoToml = lib.importTOML "${src.outPath}/Cargo.toml";
   version = "${cargoToml.package.version}-${lib.substring 0 7 src.rev}";
 
@@ -135,22 +136,35 @@
     vulkan-loader
     wayland
   ];
-in
-  rustPlatform.buildRustPackage (_finalAttrs: {
-    pname = "openmouse-bridge";
 
-    inherit src version;
+  cargoVendorDir = craneLib.vendorCargoDeps {inherit src;};
+
+  # gpui-pre-platform (a registry crate) calls APIs from the path-patched
+  # gpui-pre-linux crate. buildDepsOnly stubs out all Rust sources, which
+  # leaves gpui_linux without those symbols, so keep the real sources of the
+  # two path-patched gpui crates. Only these files are in the filtered input,
+  # keeping the dependency cache valid across unrelated source changes.
+  gpuiPatchSrc = lib.cleanSourceWith {
+    name = "openmouse-gpui-patches";
+    inherit src;
+    filter = path: _type: let
+      rel = lib.removePrefix "${src}/" (toString path);
+    in
+      rel
+      == ""
+      || rel == "vendor"
+      || lib.hasPrefix "vendor/gpui-pre-" rel;
+  };
+
+  commonArgs = {
+    inherit pname src version cargoVendorDir;
 
     strictDeps = true;
-
-    cargoLock.lockFile = "${src.outPath}/Cargo.lock";
 
     nativeBuildInputs = [
       pkg-config
       clang
       cmake
-      makeWrapper
-      copyDesktopItems
     ];
 
     buildInputs = [
@@ -167,77 +181,114 @@ in
       wayland
     ];
 
-    desktopItems = [
-      (makeDesktopItem {
-        name = "io.openmouse.bridge";
-        desktopName = "OpenMouse Bridge";
-        comment = "Local companion for the OpenMouse control panel";
-        exec = "openmouse-bridge";
-        icon = "io.openmouse.bridge";
-        terminal = false;
-        type = "Application";
-        categories = ["Settings" "HardwareSettings" "Utility"];
-        keywords = ["mouse" "DPI" "polling" "gaming" "OpenMouse"];
-        startupWMClass = "openmouse-bridge";
-      })
-    ];
-
-    # The binary finds the helper at ../native-hid relative to itself, so keep
-    # both together in libexec and expose a wrapper in bin. The wrapper also
-    # supplies the dlopen-only libraries and the Node.js runtime the helper
-    # falls back to.
-    postInstall = ''
-      mkdir -p "$out/libexec/openmouse-bridge"
-      mv "$out/bin/openmouse-bridge" "$out/libexec/openmouse-bridge/openmouse-bridge"
-
-      cp -r ${src}/native-hid "$out/libexec/openmouse-bridge/native-hid"
-      # Store paths are read-only; make the copied helper tree writable before
-      # adding its node_modules.
-      chmod -R u+w "$out/libexec/openmouse-bridge/native-hid"
-      helperModules="$out/libexec/openmouse-bridge/native-hid/node_modules"
-      mkdir -p "$helperModules/@openmouse"
-      cp -r ${mouseProtocol} "$helperModules/@openmouse/protocol"
-      cp -r ${keyboardProtocol} "$helperModules/@openmouse/keyboard-protocol"
-      cp -r ${nodeHid} "$helperModules/node-hid"
-      cp -r ${pkgPrebuilds} "$helperModules/pkg-prebuilds"
-      test -f "$helperModules/node-hid/prebuilds/HID-linux-x64/node-napi-v4.node"
-
-      mkdir -p "$out/libexec/openmouse-bridge/native-hid/node/bin"
-      ln -s ${nodejs}/bin/node "$out/libexec/openmouse-bridge/native-hid/node/bin/node"
-
-      # The in-app updater expects this license beside the executable; install
-      # it for the Nix license path as well.
-      install -Dm644 ${src}/assets/fonts/DM-Sans-OFL.txt \
-        "$out/libexec/openmouse-bridge/DM-Sans-OFL.txt"
-      install -Dm644 ${src}/assets/fonts/DM-Sans-OFL.txt \
-        "$out/share/licenses/openmouse-bridge/DM-Sans-OFL.txt"
-
-      install -Dm644 ${src}/assets/openmouse-app-icon.png \
-        "$out/share/icons/hicolor/512x512/apps/io.openmouse.bridge.png"
-      install -Dm644 ${src}/packaging/linux/io.openmouse.bridge.appdata.xml \
-        "$out/share/metainfo/io.openmouse.bridge.appdata.xml"
-
-      install -Dm755 ${udevHelper} "$out/lib/udev/openmouse-bridge-is-mouse"
-      install -Dm644 ${udevRules} "$out/lib/udev/rules.d/69-openmouse-bridge.rules"
-
-      makeWrapper "$out/libexec/openmouse-bridge/openmouse-bridge" "$out/bin/openmouse-bridge" \
-        --prefix LD_LIBRARY_PATH : "${lib.makeLibraryPath runtimeLibs}" \
-        --prefix PATH : "${lib.makeBinPath [nodejs]}"
-    '';
-
     # Upstream CI runs `cargo test` on a full Ubuntu image; compiling every
     # test target here would double the build for no packaging signal.
     doCheck = false;
 
-    meta = {
-      description = "Local native HID and desktop companion for the OpenMouse control panel";
-      homepage = "https://github.com/OpenMouse-Project/OpenMouse-Bridge";
-      license = [
-        lib.licenses.mit
-        lib.licenses.agpl3Plus
-        lib.licenses.ofl
+    # Keep crate source paths embedded in panic messages out of the Nix store,
+    # so the output does not retain a runtime reference to the vendor tree.
+    RUSTFLAGS = "--remap-path-prefix=${cargoVendorDir}=/cargo-vendor";
+  };
+
+  # GPUI's dependency graph takes over ten minutes on a 12-core machine, which
+  # exceeds Tangled's 15 minute CI limit; building it separately lets the
+  # dependency artifacts be cached across revisions as long as Cargo.lock and
+  # the manifests stay unchanged.
+  cargoArtifacts = craneLib.buildDepsOnly (commonArgs
+    // {
+      dummySrc = craneLib.mkDummySrc {
+        inherit src;
+        extraDummyScript = ''
+          rm -rf $out/vendor/gpui-pre-linux $out/vendor/gpui-pre-apple
+          mkdir -p $out/vendor
+          cp -r ${gpuiPatchSrc}/vendor/. $out/vendor/
+          chmod -R u+w $out/vendor
+        '';
+      };
+      buildPhaseCargoCommand = "cargoWithProfile build --locked --offline";
+    });
+in
+  craneLib.buildPackage (commonArgs
+    // {
+      inherit cargoArtifacts;
+
+      nativeBuildInputs =
+        commonArgs.nativeBuildInputs
+        ++ [
+          makeWrapper
+          copyDesktopItems
+        ];
+
+      desktopItems = [
+        (makeDesktopItem {
+          name = "io.openmouse.bridge";
+          desktopName = "OpenMouse Bridge";
+          comment = "Local companion for the OpenMouse control panel";
+          exec = "openmouse-bridge";
+          icon = "io.openmouse.bridge";
+          terminal = false;
+          type = "Application";
+          categories = ["Settings" "HardwareSettings" "Utility"];
+          keywords = ["mouse" "DPI" "polling" "gaming" "OpenMouse"];
+          startupWMClass = "openmouse-bridge";
+        })
       ];
-      platforms = lib.platforms.linux;
-      mainProgram = "openmouse-bridge";
-    };
-  })
+
+      # The binary finds the helper at ../native-hid relative to itself, so keep
+      # both together in libexec and expose a wrapper in bin. The wrapper also
+      # supplies the dlopen-only libraries and the Node.js runtime the helper
+      # falls back to.
+      postInstall = ''
+        mkdir -p "$out/libexec/openmouse-bridge"
+        mv "$out/bin/openmouse-bridge" "$out/libexec/openmouse-bridge/openmouse-bridge"
+
+        cp -r ${src}/native-hid "$out/libexec/openmouse-bridge/native-hid"
+        # Store paths are read-only; make the copied helper tree writable before
+        # adding its node_modules.
+        chmod -R u+w "$out/libexec/openmouse-bridge/native-hid"
+        helperModules="$out/libexec/openmouse-bridge/native-hid/node_modules"
+        mkdir -p "$helperModules/@openmouse"
+        cp -r ${mouseProtocol} "$helperModules/@openmouse/protocol"
+        cp -r ${keyboardProtocol} "$helperModules/@openmouse/keyboard-protocol"
+        cp -r ${nodeHid} "$helperModules/node-hid"
+        cp -r ${pkgPrebuilds} "$helperModules/pkg-prebuilds"
+        test -f "$helperModules/node-hid/prebuilds/HID-linux-x64/node-napi-v4.node"
+        # Copied store paths are read-only; crane's vendored-source cleanup
+        # rewrites files in place during fixup, so make the helper writable.
+        chmod -R u+w "$out/libexec/openmouse-bridge/native-hid"
+
+        mkdir -p "$out/libexec/openmouse-bridge/native-hid/node/bin"
+        ln -s ${nodejs}/bin/node "$out/libexec/openmouse-bridge/native-hid/node/bin/node"
+
+        # The in-app updater expects this license beside the executable; install
+        # it for the Nix license path as well.
+        install -Dm644 ${src}/assets/fonts/DM-Sans-OFL.txt \
+          "$out/libexec/openmouse-bridge/DM-Sans-OFL.txt"
+        install -Dm644 ${src}/assets/fonts/DM-Sans-OFL.txt \
+          "$out/share/licenses/openmouse-bridge/DM-Sans-OFL.txt"
+
+        install -Dm644 ${src}/assets/openmouse-app-icon.png \
+          "$out/share/icons/hicolor/512x512/apps/io.openmouse.bridge.png"
+        install -Dm644 ${src}/packaging/linux/io.openmouse.bridge.appdata.xml \
+          "$out/share/metainfo/io.openmouse.bridge.appdata.xml"
+
+        install -Dm755 ${udevHelper} "$out/lib/udev/openmouse-bridge-is-mouse"
+        install -Dm644 ${udevRules} "$out/lib/udev/rules.d/69-openmouse-bridge.rules"
+
+        makeWrapper "$out/libexec/openmouse-bridge/openmouse-bridge" "$out/bin/openmouse-bridge" \
+          --prefix LD_LIBRARY_PATH : "${lib.makeLibraryPath runtimeLibs}" \
+          --prefix PATH : "${lib.makeBinPath [nodejs]}"
+      '';
+
+      meta = {
+        description = "Local native HID and desktop companion for the OpenMouse control panel";
+        homepage = "https://github.com/OpenMouse-Project/OpenMouse-Bridge";
+        license = [
+          lib.licenses.mit
+          lib.licenses.agpl3Plus
+          lib.licenses.ofl
+        ];
+        platforms = lib.platforms.linux;
+        mainProgram = "openmouse-bridge";
+      };
+    })

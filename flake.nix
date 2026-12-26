@@ -73,6 +73,12 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    crane = {
+      type = "github";
+      owner = "ipetkov";
+      repo = "crane";
+    };
+
     tg_owt = {
       type = "github";
       owner = "ndfined-crp";
@@ -157,8 +163,9 @@
           config.allowUnfree = true;
           overlays = with inputs; [
             bun2nix.overlays.default
-            (_f: _p: {
+            (_final: _prev: {
               tg_owt = inputs.tg_owt.packages.${system}.default;
+              craneLib = inputs.crane.mkLib _final;
             })
           ];
         };
