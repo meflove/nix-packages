@@ -62,7 +62,7 @@ in
       }"
     '';
 
-    cargoHash = "sha256-HP40qNVa13n+ibs7NX6kGT4NED2+eTPonSkfaHfiJHA=";
+    cargoHash = "sha256-65vFYpOna+UYDPtEMkfXchm5b9bKzAEihWOhvl8Lw9Q=";
 
     doCheck = false;
 
