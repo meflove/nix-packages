@@ -68,6 +68,27 @@
   ourPackages = self'.legacyPackages or {};
   allDerivations = getDerivations ourPackages;
 
+  # Packages with a custom update script are updated by running it, since
+  # nix-update cannot derive their upstream version from the src URL.
+  updateScriptPackages =
+    builtins.filter (
+      name: let
+        checked = builtins.tryEval (
+          let
+            script = (getPackageByPath name ourPackages).passthru.updateScript or null;
+          in
+            !(isExcluded name) && (builtins.isPath script || builtins.isString script)
+        );
+      in
+        checked.success && checked.value
+    )
+    allDerivations;
+
+  packageUpdateScriptPath = name: let
+    script = (getPackageByPath name ourPackages).passthru.updateScript;
+  in
+    lib.removePrefix "${toString ./.}/" (toString script);
+
   # Packages whose evaluation fails are skipped instead of breaking the updater.
   packagesToUpdate =
     builtins.filter (
@@ -80,12 +101,13 @@
             # bun-managed ones are refreshed by the bun.nix section, the rest
             # are updated with `nix flake update <input>`.
             notInputBacked = !(builtins.elem name flakeInputBackedNames);
+            notUpdateScript = !(builtins.elem name updateScriptPackages);
             notLocal =
               if pkg ? version || pkg ? drvVersion
               then !(isLocalPackage name pkg)
               else true;
           in
-            notExcluded && notInputBacked && notLocal
+            notExcluded && notInputBacked && notUpdateScript && notLocal
         );
       in
         checked.success && checked.value
@@ -213,6 +235,10 @@
         substituteInPlace nix_update/eval.py \
           --replace-fail '"--eval",' '"--eval",
             "--read-write-mode",'
+        # Positions from another flake input (e.g. crane's mkCargoDerivation)
+        # cannot be made repo-relative; keep them instead of failing the update.
+        substituteInPlace nix_update/eval.nix \
+          --replace-fail 'throw "''${file} is not in ''${outPath}"' 'pos'
       '';
   });
 
@@ -230,8 +256,21 @@ in
 
     COMMANDS=()
     PACKAGE_NAMES=()
+    UPDATE_SCRIPT_FILES=()
+    UPDATE_SCRIPT_NAMES=()
 
     package_timeout=${toString packageTimeoutSeconds}
+    update_timeout="${lib.getExe' pkgs.coreutils "timeout"} --kill-after=30s ''${package_timeout}s"
+
+    ${lib.concatStringsSep "\n" (
+      map (
+        name: ''
+          UPDATE_SCRIPT_FILES+=("${packageUpdateScriptPath name}")
+          UPDATE_SCRIPT_NAMES+=("${name}")
+        ''
+      )
+      updateScriptPackages
+    )}
 
     declare -A UPDATE_ATTRS=(
     ${lib.concatStringsSep "\n" (
@@ -246,7 +285,6 @@ in
 
     for name in ${toString packagesToUpdate}; do
       nix_update_cmd="${lib.getExe quietNixUpdate}"
-      update_timeout="${lib.getExe' pkgs.coreutils "timeout"} --kill-after=30s ''${package_timeout}s"
       cmd="cd $PWD && $update_timeout $nix_update_cmd --flake legacyPackages.${pkgs.stdenv.system}.''${UPDATE_ATTRS[$name]} --version=''${UPDATE_VERSIONS[$name]}"
 
       COMMANDS+=("$cmd")
@@ -300,7 +338,7 @@ in
     echo "Packages to update: $total"
     echo ""
 
-    if [[ $total -eq 0 ]]; then
+    if [[ $total -eq 0 && ''${#UPDATE_SCRIPT_FILES[@]} -eq 0 ]]; then
       echo "No packages to update!"
       exit 0
     fi
@@ -329,6 +367,41 @@ in
 
       ${pkgs.coreutils}/bin/rm -f "$log"
     done
+
+    script_total=''${#UPDATE_SCRIPT_FILES[@]}
+    script_success=0
+    script_failed=0
+
+    if [[ $script_total -gt 0 ]]; then
+      echo ""
+      echo "=== Updating packages with updateScript ==="
+      echo ""
+
+      for i in "''${!UPDATE_SCRIPT_FILES[@]}"; do
+        file="''${UPDATE_SCRIPT_FILES[$i]}"
+        name="''${UPDATE_SCRIPT_NAMES[$i]}"
+        script_current=$((i + 1))
+
+        echo -n "[$script_current/$script_total] Updating $name..."
+
+        log=$(${pkgs.coreutils}/bin/mktemp)
+
+        if (cd "$PWD" && $update_timeout "$file") >/dev/null 2>"$log"; then
+          echo " Success"
+          script_success=$((script_success + 1))
+        else
+          echo " Failed"
+          if [[ -s "$log" ]]; then
+            ${pkgs.coreutils}/bin/tail -n 40 "$log" | ${pkgs.gnused}/bin/sed 's/^/    /'
+          else
+            echo "    (no stderr output)"
+          fi
+          script_failed=$((script_failed + 1))
+        fi
+
+        ${pkgs.coreutils}/bin/rm -f "$log"
+      done
+    fi
 
     bun_total=''${#BUN_DIRS[@]}
     bun_success=0
@@ -436,6 +509,8 @@ in
     echo "=== Update Summary ==="
     echo "Successful: $success"
     echo "Failed: $failed"
+    echo "Update scripts successful: $script_success"
+    echo "Update scripts failed: $script_failed"
     echo "Skipped (local): $local_count"
     echo "Flake-input backed (skipped here): $flake_input_backed_count"
     echo "Excluded: $excluded_count"

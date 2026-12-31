@@ -31,8 +31,8 @@
   src = fetchFromGitHub {
     owner = "OpenMouse-Project";
     repo = "OpenMouse-Bridge";
-    rev = "9e6476d156b51306ab625a04da95be455f780ca9";
-    hash = "sha256-gwqckRJpSP9dDLN75IctyzA6jgQ5v7pal1DWz/4lwlo=";
+    rev = "db86cd15c9e00e13e7ec0ab74d183d65849c4373";
+    hash = "sha256-2L0qk3XJ+UOs5zGPns3/1tXBUssNyxEKazNMEJ2pVFQ=";
   };
 
   pname = "openmouse-bridge";

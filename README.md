@@ -157,7 +157,7 @@ All packages are built and pushed daily to [meflove.cachix.org](https://meflove.
 
 `nix run .#updater` (the flake's default package) is a bulk updater that:
 
-1. bumps every package version with [nix-update](https://github.com/Mic92/nix-update) (`--version=branch` by default; packages can override via `passthru.updateVersion = "stable"` and `passthru.updateAttr = "unwrapped"` to track tags and target a nested derivation);
+1. bumps every package version with [nix-update](https://github.com/Mic92/nix-update) (`--version=branch` by default; packages can override via `passthru.updateVersion = "stable"` and `passthru.updateAttr = "unwrapped"` to track tags and target a nested derivation; packages with `passthru.updateScript` are updated by running that script instead);
 2. regenerates `bun.nix` lockfiles with [bun2nix](https://github.com/nix-community/bun2nix) for Bun-based packages;
 3. refreshes `npmDepsHash` with `prefetch-npm-deps` for npm-based packages.
 
