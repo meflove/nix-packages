@@ -7,8 +7,8 @@
   src = fetchFromGitHub {
     owner = "linux-credentials";
     repo = "oo7";
-    rev = "8ec75cd9a5d586a09103c793ecaefa65ea42618a";
-    hash = "sha256-6jQM/9PCaDBQmcxEYbPUP7xXfs6Jpb1n8mdCHsUgOwo=";
+    rev = "e42a5203f929e7506a1c9830362bca302d42cf94";
+    hash = "sha256-VJda13LreBSKAaHGHrVrChp2GwhDI2zhPzkgUKkAT+k=";
   };
 
   pname = "oo7";
